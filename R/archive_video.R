@@ -79,7 +79,7 @@ archive_video <- function(input, output = NULL, slices = c(2L, 2L),
   }
 
   decode_cmd <- paste(shQuote(ffmpeg), "-v error -i", shQuote(input),
-                      .ffv1_gray16_pipe_args)
+                      .ffv1_gray16_pipe_args())
   frame_bytes <- 2 * as.numeric(info$width) * info$height
   chunk <- max(1L, as.integer(256 * 1024^2 / frame_bytes))   # ~256 MB
 
@@ -115,7 +115,7 @@ archive_video <- function(input, output = NULL, slices = c(2L, 2L),
   if (verify) {
     if (verbose) message("AV1R [archive]: verifying with ffmpeg ...")
     n <- .ffv1_verify_pipes(
-      paste(shQuote(ffmpeg), "-v error -i", shQuote(output), .ffv1_gray16_pipe_args),
+      paste(shQuote(ffmpeg), "-v error -i", shQuote(output), .ffv1_gray16_pipe_args()),
       decode_cmd, info$width, info$height, chunk)
     if (n != n_frames)
       stop(sprintf("FFV1 verify: %.0f frames decoded, %.0f encoded", n, n_frames))

@@ -168,7 +168,7 @@
 
   ret <- suppressWarnings(system2(ffmpeg, c(
     "-y", "-i", shQuote(probe_input),
-    "-vsync", "passthrough",
+    .ffmpeg_passthrough_args(),
     "-c:v", "libsvtav1", "-crf", as.character(crf),
     "-pix_fmt", "yuv420p", "-svtav1-params", "preset=8",
     "-an", shQuote(tmp_out)

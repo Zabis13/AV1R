@@ -90,6 +90,7 @@ convert_to_av1 <- function(input, output, options = av1r_options()) {
           input, output,
           sz$width, sz$height, info$fps_num, info$fps_den,
           as.integer(vulkan_crf),
+          paste(.ffmpeg_passthrough_args(), collapse = " "),
           PACKAGE = "AV1R")
   } else if (bk == "vaapi") {
     message(sprintf("AV1R [gpu/vaapi]: VAAPI AV1 encode  [crf=%d]", options$crf))
@@ -183,13 +184,13 @@ convert_to_av1 <- function(input, output, options = av1r_options()) {
 
   audio_args <- if (is_image) c("-an") else c("-c:a", "copy")
 
-  # -vsync passthrough: one output frame per input frame. Without it ffmpeg
+  # passthrough frame mode: one output frame per input frame. Without it ffmpeg
   # duplicates a frame for inputs without pts (AVI), shifting the video by one.
   args <- c(
     "-y",
     input_args,
     scale_args,
-    "-vsync", "passthrough",
+    .ffmpeg_passthrough_args(),
     encode_args,
     audio_args,
     shQuote(output)
@@ -298,7 +299,7 @@ convert_to_av1 <- function(input, output, options = av1r_options()) {
     "-vaapi_device", "/dev/dri/renderD128",
     input_args,
     "-vf", vf,
-    "-vsync", "passthrough",
+    .ffmpeg_passthrough_args(),
     "-c:v", "av1_vaapi",
     rate_args,
     audio_args,

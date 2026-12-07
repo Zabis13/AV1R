@@ -29,3 +29,21 @@ fmt_bytes <- function(x) {
       invokeRestart("muffleWarning")
   })
 }
+
+# ffmpeg option for "one output frame per input frame". -vsync was deprecated
+# in FFmpeg 5.1 in favour of -fps_mode and removed in later builds, so pick
+# whichever the installed ffmpeg knows. Cached per ffmpeg path.
+.ffmpeg_cache <- new.env(parent = emptyenv())
+
+.ffmpeg_passthrough_args <- function(ffmpeg = Sys.which("ffmpeg")) {
+  key <- paste0("fps_mode:", ffmpeg)
+  if (is.null(.ffmpeg_cache[[key]])) {
+    help <- tryCatch(
+      suppressWarnings(system2(ffmpeg, c("-hide_banner", "-h", "full"),
+                               stdout = TRUE, stderr = TRUE)),
+      error = function(e) character(0))
+    .ffmpeg_cache[[key]] <- any(grepl("^\\s*-fps_mode\\b", help, perl = TRUE))
+  }
+  if (.ffmpeg_cache[[key]]) c("-fps_mode", "passthrough")
+  else c("-vsync", "passthrough")
+}

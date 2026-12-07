@@ -228,7 +228,8 @@ archive_video("recording.avi", audio = TRUE)
 - Lossless with respect to the frames FFmpeg decodes as `gray16le`:
   colour (chroma) is not stored, and 8-bit luma is scaled to 16 bits by
   FFmpeg. A colour source is reported in the messages.
-- Every decoded frame is stored exactly once (`-vsync passthrough`), at
+- Every decoded frame is stored exactly once (`-fps_mode passthrough`;
+  `-vsync passthrough` on FFmpeg < 5.1), at
   the source's exact nominal frame rate (e.g. 24000/1001). Variable frame
   rate timing is not preserved.
 - `audio = FALSE` (default) writes the video only. With `audio = TRUE` the
@@ -257,8 +258,11 @@ Every frame is a keyframe and every slice carries a CRC, so a damaged frame
 does not affect the others. To read the samples back:
 
 ```bash
-ffmpeg -i stack.mkv -map 0:v:0 -vsync passthrough -f rawvideo -pix_fmt gray16le stack.raw
+ffmpeg -i stack.mkv -map 0:v:0 -fps_mode passthrough -f rawvideo -pix_fmt gray16le stack.raw
 ```
+
+On FFmpeg older than 5.1 use `-vsync passthrough` instead of
+`-fps_mode passthrough`.
 
 ### GPU encoding
 

@@ -1,3 +1,12 @@
+# AV1R 0.1.5
+
+* Fixed failure with recent FFmpeg builds that removed the `-vsync` option
+  ("Unrecognized option 'vsync'"). AV1R now detects whether the installed
+  `ffmpeg` supports `-fps_mode` and uses `-fps_mode passthrough`, falling
+  back to `-vsync passthrough` for older FFmpeg (< 5.1). Affects
+  `convert_to_av1()` (CPU, VAAPI and Vulkan paths), `archive_tiff()` /
+  `archive_video()` verification and CRF probing.
+
 # AV1R 0.1.4.1
 
 * Added missing `#include <string>` in C++ sources (fixes compilation

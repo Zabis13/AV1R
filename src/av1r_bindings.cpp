@@ -101,7 +101,7 @@ extern "C" SEXP R_av1r_detect_backend(SEXP prefer) {
 }
 
 // ============================================================================
-// R_av1r_vulkan_encode(input, output, width, height, fps_num, fps_den, crf)
+// R_av1r_vulkan_encode(input, output, width, height, fps_num, fps_den, crf, fps_mode)
 // ffmpeg декодирует input в NV12 через pipe → C++ encode → IVF файл
 // ============================================================================
 #ifdef AV1R_VULKAN_VIDEO_AV1
@@ -145,7 +145,7 @@ static void write_ivf_frame(FILE* f, const uint8_t* data, size_t size, uint64_t 
 extern "C" SEXP R_av1r_vulkan_encode(SEXP r_input, SEXP r_output,
                                       SEXP r_width, SEXP r_height,
                                       SEXP r_fps_num, SEXP r_fps_den,
-                                      SEXP r_crf) {
+                                      SEXP r_crf, SEXP r_fps_mode) {
     const char* input  = CHAR(STRING_ELT(r_input,  0));
     const char* output = CHAR(STRING_ELT(r_output, 0));
     int width  = INTEGER(r_width)[0];
@@ -155,6 +155,8 @@ extern "C" SEXP R_av1r_vulkan_encode(SEXP r_input, SEXP r_output,
     if (fps_num == NA_INTEGER || fps_den == NA_INTEGER || fps_num <= 0 || fps_den <= 0)
         Rf_error("frame rate must be a positive fraction fps_num / fps_den");
     int crf    = INTEGER(r_crf)[0];
+    // "-fps_mode passthrough" or "-vsync passthrough", chosen in R by ffmpeg version
+    std::string fps_mode(CHAR(STRING_ELT(r_fps_mode, 0)));
 
     // Align to even (NV12 requirement)
     width  = width  & ~1;
@@ -198,12 +200,12 @@ extern "C" SEXP R_av1r_vulkan_encode(SEXP r_input, SEXP r_output,
     std::string cmd = "ffmpeg";
     if (is_image_seq)
         cmd += " -framerate " + std::to_string(fps_num) + "/" + std::to_string(fps_den);
-    // -map 0:v:0 -an: first video stream only. -vsync passthrough: every
+    // -map 0:v:0 -an: first video stream only. passthrough frame mode: every
     // decoded frame exactly once (rawvideo has no timestamps; otherwise ffmpeg
     // duplicates or drops frames for a constant rate, e.g. a duplicated first
     // frame when the stream starts at pts 1).
     cmd += " -i \"" + inp + "\""
-           " -map 0:v:0 -an -vsync passthrough"
+           " -map 0:v:0 -an " + fps_mode +
            " -f rawvideo -pix_fmt nv12"
            " -vf scale=" + std::to_string(width) + ":" + std::to_string(height) +
            " - 2>/dev/null";
@@ -345,7 +347,7 @@ static const R_CallMethodDef CallEntries[] = {
     { "R_av1r_ffv1_gpu_bench",    (DL_FUNC) &R_av1r_ffv1_gpu_bench,    6 },
     { "R_av1r_mkv_selftest",     (DL_FUNC) &R_av1r_mkv_selftest,     8 },
 #ifdef AV1R_VULKAN_VIDEO_AV1
-    { "R_av1r_vulkan_encode",    (DL_FUNC) &R_av1r_vulkan_encode,    7 },
+    { "R_av1r_vulkan_encode",    (DL_FUNC) &R_av1r_vulkan_encode,    8 },
 #endif
     { nullptr, nullptr, 0 }
 };

@@ -1,3 +1,10 @@
+## This release (0.1.5)
+
+Bug fix: recent FFmpeg builds removed the deprecated `-vsync` option, which made
+encoding fail with "Unrecognized option 'vsync'". The package now detects whether
+the installed `ffmpeg` supports `-fps_mode` and falls back to `-vsync` only for
+older FFmpeg (< 5.1).
+
 ## R CMD check results
 
 0 errors | 0 warnings | 2 notes

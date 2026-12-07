@@ -262,12 +262,14 @@ archive_tiff <- function(input, output = NULL, fps = 25, slices = c(2L, 2L),
 # ----------------------------------------------------------------------------
 
 # ffmpeg output options: first video stream as row-major gray16le frames on
-# stdout. -an: no audio interleaved into the raw stream. -vsync passthrough:
+# stdout. -an: no audio interleaved into the raw stream. passthrough frame mode:
 # every decoded frame exactly once (rawvideo has no timestamps; otherwise
 # ffmpeg duplicates or drops frames for a constant rate, e.g. a duplicated
 # first frame when the stream starts at pts 1).
-.ffv1_gray16_pipe_args <-
-  "-map 0:v:0 -an -vsync passthrough -f rawvideo -pix_fmt gray16le pipe:1"
+.ffv1_gray16_pipe_args <- function() {
+  paste("-map 0:v:0 -an", paste(.ffmpeg_passthrough_args(), collapse = " "),
+        "-f rawvideo -pix_fmt gray16le pipe:1")
+}
 
 # Compare two gray16le pipes (shell commands) chunk by chunk, bit-exactly.
 # Errors on any mismatch or different frame count; returns the frame count.
@@ -302,7 +304,7 @@ archive_tiff <- function(input, output = NULL, fps = 25, slices = c(2L, 2L),
   npix <- as.numeric(width) * height
 
   cmd <- paste(shQuote(ffmpeg), "-v error -i", shQuote(path),
-               .ffv1_gray16_pipe_args)
+               .ffv1_gray16_pipe_args())
   con <- pipe(cmd, open = "rb")
   on.exit(close(con))
 
