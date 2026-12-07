@@ -43,6 +43,19 @@ jobs:
           extra-packages: any::rcmdcheck
           needs: check
 
+      # R CMD check needs 'checkbashisms' to check configure/cleanup,
+      # otherwise "checking top-level files ... WARNING".
+      - name: Install checkbashisms (Linux)
+        if: runner.os == 'Linux'
+        continue-on-error: true
+        run: |
+          SUDO=$(command -v sudo || true)
+          if command -v apt-get >/dev/null 2>&1; then
+            $SUDO apt-get update && $SUDO apt-get install -y --no-install-recommends devscripts
+          elif command -v dnf >/dev/null 2>&1; then
+            $SUDO dnf install -y devscripts-checkbashisms || $SUDO dnf install -y devscripts
+          fi
+
       - uses: r-lib/actions/check-r-package@v2
         with:
           upload-snapshots: true
