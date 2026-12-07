@@ -1,6 +1,6 @@
 # AV1R
 
-[![R-hub check on the R Consortium cluster](https://github.com/r-hub2/separate-jaguar-AV1R/actions/workflows/rhub-rc.yaml/badge.svg)](https://github.com/r-hub2/separate-jaguar-AV1R/actions/workflows/rhub-rc.yaml)
+[![R-CMD-check](https://github.com/Zabis13/AV1R/actions/workflows/rhub.yaml/badge.svg)](https://github.com/Zabis13/AV1R/actions/workflows/rhub.yaml)
 
 **AV1 video encoding for biological microscopy data.**
 
