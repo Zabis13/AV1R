@@ -184,7 +184,7 @@ See `inst/examples/tiff_scale.R` for more examples.
 ## Lossless archive (FFV1)
 
 `archive_tiff()` stores 16-bit grayscale TIFF stacks losslessly as FFV1
-version 3 ([RFC 9043](https://www.rfc-editor.org/rfc/rfc9043)) in Matroska.
+version 3 ([RFC 9043](https://www.rfc-editor.org/info/rfc9043/)) in Matroska.
 Decoding gives back the original pixel values bit for bit, so the archive
 can replace the TIFF for quantitative analysis. `archive_video()` does the
 same for video files (see below).
