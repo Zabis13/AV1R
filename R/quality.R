@@ -189,6 +189,7 @@
           probe_input, tmp_out,
           info$width, info$height, info$fps_num, info$fps_den,
           as.integer(crf),
+          paste(.ffmpeg_passthrough_args(), collapse = " "),
           PACKAGE = "AV1R")
     if (!file.exists(tmp_out)) return(NA_real_)
     measure_ssim(probe_input, tmp_out, duration = 1)
